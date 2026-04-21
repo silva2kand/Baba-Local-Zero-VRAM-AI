@@ -1,0 +1,17 @@
+/.venv/
+**/venv/
+**/__pycache__/
+**/*.pyc
+
+/logs/
+**/logs/
+
+/engine/
+**/*.exe
+
+**/*.gguf
+**/*.bin
+
+.local_state.json
+.DS_Store
+Thumbs.db

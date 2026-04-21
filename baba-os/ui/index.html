@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head><title>Baba OS v1</title><style>body{font-family:monospace;margin:2rem}</style></head>
+<body>
+<h1>Baba OS v1 Cockpit</h1>
+<div id="log"></div>
+<input id="input" type="text" placeholder="Ask Baba..." style="width:80%"><button onclick="send()">Send</button>
+<script>
+async function send() {
+    let inp = document.getElementById('input');
+    let res = await fetch('/v1/chat/completions', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({model:'baba', messages:[{role:'user',content:inp.value}]})
+    });
+    let data = await res.json();
+    let log = document.getElementById('log');
+    log.innerHTML += `<p><b>You:</b> ${inp.value}</p><p><b>Baba:</b> ${data.choices[0].message.content}</p>`;
+    inp.value = '';
+}
+</script>
+</body>
+</html>

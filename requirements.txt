@@ -1,0 +1,21 @@
+# API & Server
+fastapi==0.115.0
+uvicorn==0.30.0
+websockets==12.0
+python-multipart==0.0.9
+aiohttp==3.10.1
+aiofiles==23.2.1
+
+# Core Logic & Data
+numpy==1.26.0
+pyyaml==6.0.1
+requests==2.32.2
+psutil==5.9.8
+
+# Interfaces
+PyQt6==6.7.0
+python-telegram-bot==21.4
+huggingface_hub==0.26.0
+
+# Inference (Zero VRAM CPU Engine)
+llama-cpp-python==0.3.0; platform_system != "Windows"
