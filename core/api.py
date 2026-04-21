@@ -92,7 +92,7 @@ async def chat_completions(request: ChatCompletionRequest, api_key: str = Securi
 
         engine = ZeroVramEngine()
         messages: List[Dict[str, str]] = [{"role": m.role, "content": m.content} for m in request.messages]
-        result: Dict[str, Any] = engine.chat(
+        result, route_meta = engine.chat_routed(
             messages=messages,
             max_tokens=int(request.max_tokens or 512),
             temperature=float(request.temperature or 0.7),
@@ -100,7 +100,7 @@ async def chat_completions(request: ChatCompletionRequest, api_key: str = Securi
         )
 
         created = int(time.time())
-        model_id = request.model or engine.get_model_id()
+        model_id = request.model or engine.model_id_for_key(str(route_meta["selected_model_key"]))
         return {
             "id": f"chatcmpl-{created}",
             "object": "chat.completion",
@@ -108,6 +108,7 @@ async def chat_completions(request: ChatCompletionRequest, api_key: str = Securi
             "model": model_id,
             "choices": result.get("choices", []),
             "usage": result.get("usage", {}),
+            "baba_routing": route_meta,
         }
     except HTTPException:
         raise

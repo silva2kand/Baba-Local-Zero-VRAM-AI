@@ -10,9 +10,15 @@ log_dir: "logs"
 
 # Inference Engine
 model_path: "BabaDesktop/models/model.gguf"
+tiny_model_path: ""
 threads: 0
 n_gpu_layers: 0
 ctx_size: 8192
+routing_enabled: true
+simple_intent_max_chars: 220
+high_cpu_threshold_pct: 90
+high_ram_threshold_pct: 85
+force_tiny_on_high_load: true
 speculative_decoding: true
 spec_type: ngram-map-k
 spec_ngram_n: 24

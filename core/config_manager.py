@@ -12,6 +12,7 @@ class ConfigManager:
         "telegram_bot_token": "BABA_TELEGRAM_BOT_TOKEN",
         "telegram_chat_id": "BABA_TELEGRAM_CHAT_ID",
         "model_path": "BABA_MODEL_PATH",
+        "tiny_model_path": "BABA_TINY_MODEL_PATH",
         "log_dir": "BABA_LOG_DIR",
     }
 
