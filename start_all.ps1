@@ -1,20 +1,39 @@
-Write-Host "`n🚀 Starting Baba Local Zero VRAM AI Ecosystem`n" -ForegroundColor Cyan
+Set-Location -LiteralPath $PSScriptRoot
 
-# Ensure working directory is correct
-Set-Location $PSScriptRoot
+function Test-HttpOk([string]$url) {
+    try {
+        return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 -Uri $url).StatusCode -eq 200
+    } catch {
+        return $false
+    }
+}
 
-# Start Core API Engine
-Write-Host "↳ Starting Engine & API Server..." -ForegroundColor Gray
-Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\scripts\start_api.ps1`"" -WindowStyle Hidden
+$repo = $PSScriptRoot
+$engineExe = Join-Path $repo "engine\llama-server.exe"
+$python = Join-Path $repo ".venv\Scripts\python.exe"
+$model = "BabaDesktop\models\model.gguf"
 
-# Start GUI
-Write-Host "↳ Starting Desktop Interface..." -ForegroundColor Gray
-Start-Process python -ArgumentList "interfaces/desktop/main.py"
+Write-Host "Starting Baba stack..." -ForegroundColor Cyan
 
-# Start Telegram Bot
-Write-Host "↳ Starting Telegram Bot..." -ForegroundColor Gray
-Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\scripts\start_bot.ps1`"" -WindowStyle Hidden
+if (Test-Path -LiteralPath $engineExe) {
+    if (!(Test-HttpOk "http://127.0.0.1:8080/health")) {
+        Start-Process -FilePath $engineExe -WorkingDirectory $repo -ArgumentList "-m `"$model`" --host 127.0.0.1 --port 8080 -c 8192 -ngl 0 --threads 0"
+    }
+} else {
+    Write-Host "Missing: $engineExe" -ForegroundColor Red
+}
 
-Write-Host "`n✅ All services started successfully" -ForegroundColor Green
-Write-Host "`n   API: http://localhost:8000"
-Write-Host "   GUI: Running in separate window`n"
+if (Test-Path -LiteralPath $python) {
+    if (!(Test-HttpOk "http://127.0.0.1:8081/health")) {
+        Start-Process -FilePath $python -WorkingDirectory $repo -ArgumentList "-m uvicorn core.api:app --host 127.0.0.1 --port 8081 --log-level warning"
+    }
+    if (!(Test-HttpOk "http://127.0.0.1:8000/ui/index.html")) {
+        Start-Process -FilePath $python -WorkingDirectory $repo -ArgumentList "baba-os\orchestrator\main.py"
+    }
+} else {
+    Write-Host "Missing: $python" -ForegroundColor Red
+}
+
+Write-Host "Engine: http://127.0.0.1:8080" -ForegroundColor Gray
+Write-Host "API: http://127.0.0.1:8081/docs" -ForegroundColor Gray
+Write-Host "Orchestrator: http://127.0.0.1:8000/ui" -ForegroundColor Gray
